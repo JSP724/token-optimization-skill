@@ -1,0 +1,5 @@
+interface:
+  display_name: "Optimización de tokens"
+  short_description: "Ahorra tokens sin perder corrección"
+  default_prompt: "Usa $token-optimization en balanced; conserva exactitud y seguridad."
+
