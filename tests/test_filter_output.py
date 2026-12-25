@@ -45,13 +45,13 @@ class FilterOutputTests(unittest.TestCase):
         self.assertIn("3x same", result.stdout)
 
     def test_redacts_common_secrets_by_default(self):
-        secret = "sk-abcdefghijklmnopqrstuvwxyz123456"
+        secret = "sk-" + "x" * 32
         result = run(f"token={secret}\nAuthorization: Bearer {secret}\n")
         self.assertNotIn(secret, result.stdout)
         self.assertIn("[REDACTED]", result.stdout)
 
     def test_no_redact_escape_hatch(self):
-        secret = "sk-abcdefghijklmnopqrstuvwxyz123456"
+        secret = "sk-" + "x" * 32
         result = run(f"{secret}\n", "--no-redact")
         self.assertIn(secret, result.stdout)
 

@@ -64,6 +64,31 @@ def scan(lines, fallback):
         counts["uncached_input_tokens"] = counts[KEYS[0]] - counts[KEYS[1]]
     return r, previous
 
+def render_sessions(reports):
+    """Assign labels after deduplication, scoped to this report only."""
+    session_ids = {}
+    turn_ids = {}
+
+    def session_label(value):
+        if not isinstance(value, str) or not value:
+            return None
+        return session_ids.setdefault(value, f"session-{len(session_ids) + 1}")
+
+    rendered = []
+    for report in reports:
+        turns = {}
+        for turn, counts in report["turns"].items():
+            label = turn_ids.setdefault(turn, f"turn-{len(turn_ids) + 1}")
+            turns[label] = counts
+        rendered.append({
+            **report,
+            "id": session_label(report["id"]),
+            "parent": session_label(report["parent"]),
+            "turns": turns,
+        })
+    return rendered
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("logs", nargs="+", type=Path)
@@ -82,7 +107,7 @@ def main():
         duplicates += sid in sessions
         if sid not in sessions or score > sessions[sid][0]:
             sessions[sid] = (score, report)
-    print(json.dumps({"sessions": [v[1] for v in sessions.values()],
+    print(json.dumps({"sessions": render_sessions(report for _, report in sessions.values()),
                       "duplicate_logs": duplicates,
                       "unreadable_log_numbers": unreadable}, indent=2))
     return bool(unreadable)

@@ -1,0 +1,16 @@
+*.log
+*.log.*
+*.jsonl
+*.jsonl.*
+!**/fixtures/**/*.log
+!**/fixtures/**/*.jsonl
+
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
